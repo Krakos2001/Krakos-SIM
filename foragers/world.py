@@ -25,10 +25,23 @@ class World:
         for c in self.creatures:
             c.age += 1
             c.energy -= 1
-            target = self.closest_food(c)
-            if target is not None:
-                self.move_toward(c, target)
 
+            target = self.closest_food(c)
+            if target is None:
+                continue
+
+            if (c.x, c.y) != (target.x, target.y):
+                self.move_toward(c, target)
+                c.eat_timer = 0
+            else:
+                c.eat_timer += 1
+                if c.eat_timer >= self.cfg.EAT_TIME:
+                    c.energy += self.cfg.FOOD_ENERGY
+                    target.portions -= 1
+                    c.eat_timer = 0
+
+        self.food_sources = [f for f in self.food_sources if f.portions > 0]
+        
         self.creatures = [
             c for c in self.creatures
             if c.age < self.cfg.MAX_AGE and c.energy > 0
@@ -67,6 +80,7 @@ class Creature:
     y: int
     age: int
     energy: int 
+    eat_timer: int = 0
 
 @dataclass
 class FoodSource:

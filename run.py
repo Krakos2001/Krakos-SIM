@@ -1,5 +1,5 @@
-from config import Config
-from world import World
+from foragers.config import Config
+from foragers.world import World
 
 cfg = Config()
 world = World(cfg)
