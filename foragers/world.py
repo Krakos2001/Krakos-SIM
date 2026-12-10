@@ -9,10 +9,9 @@ class World:
         self.creatures = []
         self.food_sources = []
 
-        used = set()
         while len(self.food_sources) < cfg.FOOD_SOURCES:
-            x, y = self.random_free_cell(self.food_sources)
-            used.add((x, y))
+            taken = {(f.x, f.y) for f in self.food_sources}
+            x, y = self.random_free_cell(taken)
             self.food_sources.append(FoodSource(x, y, cfg.FOOD_PORTIONS))
 
         for _ in range(cfg.START_CREATURES):
@@ -53,13 +52,13 @@ class World:
                 best = source
         return best
 
-    def move_towards(self, creature, target):
-        mov_x = target.x - creature.x
-        mov_y = target.y - creature.y
+    def move_toward(self, creature, target):
+        dx = target.x - creature.x
+        dy = target.y - creature.y
         def sign(x):
             return (x > 0) - (x < 0)
-        creature.x += sign(mov_x)
-        creature.y += sign(mov_y)
+        creature.x += sign(dx)
+        creature.y += sign(dy)
 
 
 @dataclass
