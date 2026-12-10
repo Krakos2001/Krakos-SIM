@@ -36,12 +36,18 @@ class World:
             else:
                 c.eat_timer += 1
                 if c.eat_timer >= self.cfg.EAT_TIME:
-                    c.energy += self.cfg.FOOD_ENERGY
-                    target.portions -= 1
+                    if target.portions > 0:
+                        c.energy = min(c.energy + self.cfg.FOOD_ENERGY, self.cfg.MAX_ENERGY)
+                        target.portions -= 1
                     c.eat_timer = 0
 
+        before = len(self.food_sources)
         self.food_sources = [f for f in self.food_sources if f.portions > 0]
-        
+        for _ in range(before - len(self.food_sources)):
+            taken = {(f.x, f.y) for f in self.food_sources}
+            x, y = self.random_free_cell(taken)
+            self.food_sources.append(FoodSource(x, y, self.cfg.FOOD_PORTIONS))
+
         self.creatures = [
             c for c in self.creatures
             if c.age < self.cfg.MAX_AGE and c.energy > 0
